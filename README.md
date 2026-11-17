@@ -134,10 +134,6 @@ end main
 
 ```
 
-Árbol de derivación del programa de ejemplo:
-
-![Árbol de derivación](docs/arbol-ejemplo.png)
-
 ## Gramática del lenguaje
 
 ```
