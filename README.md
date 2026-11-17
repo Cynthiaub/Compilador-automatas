@@ -56,6 +56,31 @@ También puedes abrir la carpeta `Compilador` en un IDE (Eclipse, NetBeans, Inte
 3. Revisa los resultados en cada panel. Si hay errores, aparecen en **Errores**.
 4. **Limpiar** reinicia todos los paneles.
 
+## Gramática del lenguaje
+
+```
+Programa   → Class Id { ListaDecl* }
+ListaDecl  → [ Decl ]*
+Decl       → Tipo Id ;
+           | Id = Valor ;
+           | if ( Condición ) { ListaDecl* }
+           | for ( Id = Valor ; Condición ; Iteración ) { ListaDecl* }
+           | while ( Condición ) { ListaDecl* }
+           | print Id ;
+Tipo       → int | boolean | float
+Id         → Letra [ Letra | Digito ]*
+Valor      → Id | Número | ( Valor OpA Valor ) | Af
+Af         → True | False
+Condición  → [ Id | Número ] OpR [ Id | Número ]
+Iteración  → Id++ | Id--
+Texto      → [ Letra | Símbolo | Digito ]*
+Letra   → A | B | ... | Z | a | b | ... | z
+Digito  → 0 | 1 | 2 | ... | 9
+Número  → Digito+ | Digito+ . Digito+
+OpA     → + | - | = | * | /
+OpR     → < | > | == | != | <= | >=
+```
+
 ### Ejemplo
 
 Entrada:
@@ -132,31 +157,6 @@ CICLO_IMPRIMIR:
 NUM_IMP	ENDP
 end main
 
-```
-
-## Gramática del lenguaje
-
-```
-Programa   → Class Id { ListaDecl* }
-ListaDecl  → [ Decl ]*
-Decl       → Tipo Id ;
-           | Id = Valor ;
-           | if ( Condición ) { ListaDecl* }
-           | for ( Id = Valor ; Condición ; Iteración ) { ListaDecl* }
-           | while ( Condición ) { ListaDecl* }
-           | print Id ;
-Tipo       → int | boolean | float
-Id         → Letra [ Letra | Digito ]*
-Valor      → Id | Número | ( Valor OpA Valor ) | Af
-Af         → True | False
-Condición  → [ Id | Número ] OpR [ Id | Número ]
-Iteración  → Id++ | Id--
-Texto      → [ Letra | Símbolo | Digito ]*
-Letra   → A | B | ... | Z | a | b | ... | z
-Digito  → 0 | 1 | 2 | ... | 9
-Número  → Digito+ | Digito+ . Digito+
-OpA     → + | - | = | * | /
-OpR     → < | > | == | != | <= | >=
 ```
 
 ## Tabla de conversión a binario (código objeto)
