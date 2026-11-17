@@ -1,0 +1,22 @@
+Class MiPrograma {
+    int x;
+    boolean bandera;
+    float promedio;
+    int i;
+
+    x = 10;
+    promedio = (x + 2.5);
+    bandera = true;
+
+    if (x > 5) {
+        bandera = false;
+    }
+
+    while (x < 20) {
+        x = (x + 1);
+    }
+
+    for (i = 0; i < 5; i++) {
+        x=(x+3);
+    }
+}

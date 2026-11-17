@@ -1,6 +1,5 @@
 package GUI;
 
-import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -12,7 +11,6 @@ import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
-import javax.swing.table.TableCellRenderer;
 
 import analizador.AnalisisLexico;
 import analizador.AnalisisSintactico;
@@ -30,6 +28,7 @@ public class Interfaz extends JFrame{
     private boolean CO=false;
     
     private TabladeSimbolos tablaSimbolos;
+    private String code;
     List<Token> listaTokens = new ArrayList<>();
     
     private List<String> erroresSemanticos;
@@ -69,6 +68,7 @@ public class Interfaz extends JFrame{
     JTextArea AreaIntermedio = new JTextArea();
     
     JScrollPane ScrollCObjeto = new JScrollPane();
+    JTextArea AreaObjeto = new JTextArea();
     
 
     public Interfaz() {
@@ -108,7 +108,7 @@ public class Interfaz extends JFrame{
 	     panelBotones.add(btnSemantico);
 	     btnCI.addActionListener(e -> generarCodigoIntermedio());
 	     panelBotones.add(btnCI);
-	 //    btnCO.addActionListener(e -> generarCodigoObjeto());
+	     btnCO.addActionListener(e -> generarCodigoObjeto());
 	     panelBotones.add(btnCO);
 	     btnLimpiar.addActionListener(e -> limpiarTodo());
 	     panelBotones.add(btnLimpiar);
@@ -211,15 +211,6 @@ public class Interfaz extends JFrame{
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(10, 0, 10, 10);
         panelTablas.add(crearEncabezado("CODIGO INTERMEDIO"), gbc);
-
-//        gbc.gridy = 3;
-//        gbc.weighty = 0.4;
-//        gbc.fill = GridBagConstraints.BOTH;
-//        ScrollCIntermedio.setPreferredSize(new Dimension(
-//            (int)(Toolkit.getDefaultToolkit().getScreenSize().width * 0.17),250));
-//        ScrollCIntermedio.setBorder(BorderFactory.createLineBorder(Color.GRAY));
-//        panelTablas.add(ScrollCIntermedio, gbc);
-        
      // Asignar el JTextArea al JScrollPane
         ScrollCIntermedio.setViewportView(AreaIntermedio);
 
@@ -251,17 +242,27 @@ public class Interfaz extends JFrame{
         gbc.insets = new Insets(10, 10, 10, 0);
         panelTablas.add(crearEncabezado("CODIGO OBJETO"), gbc);
 
+        ScrollCObjeto.setViewportView(AreaObjeto);
+
+        ScrollCObjeto.setPreferredSize(new Dimension(
+            (int)(Toolkit.getDefaultToolkit().getScreenSize().width * 0.17), 250));
+        ScrollCObjeto.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+
+        // Configurar el JTextArea
+        AreaObjeto.setFont(new Font("Consolas", Font.PLAIN, 14));
+        AreaObjeto.setLineWrap(true);      
+        AreaObjeto.setWrapStyleWord(true); 
+        
+        AreaObjeto.setLineWrap(false);
+
+        // Agregar el JScrollPane al panel
         gbc.gridy = 3;
         gbc.weighty = 0.4;
         gbc.fill = GridBagConstraints.BOTH;
-        ScrollCObjeto.setPreferredSize(new Dimension(
-            (int)(Toolkit.getDefaultToolkit().getScreenSize().width * 0.17),250));
-        ScrollCObjeto.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         panelTablas.add(ScrollCObjeto, gbc);
-        
+
         //agregar todo al panel principal
         panelResultados.add(panelTablas, BorderLayout.CENTER);
-        //panelContenido.add(panelBotones, BorderLayout.NORTH);
         panelContenido.add(panelPrograma, BorderLayout.WEST);
         panelContenido.add(panelResultados, BorderLayout.CENTER);
       
@@ -289,8 +290,6 @@ public class Interfaz extends JFrame{
 	            break;
 	        }
 	    }
-		//hayError= AnalisisLexico.analizar(codigo, ModeloTokens, ModeloErrores);
-       // JOptionPane.showMessageDialog(this, "Análisis léxico completado", "Resultado", JOptionPane.INFORMATION_MESSAGE);
         ListaErrores.setCellRenderer((list, value, index, isSelected, cellHasFocus) -> {
     	    JLabel label = new JLabel(value.toString());
             label.setFont(new Font("Arial", Font.PLAIN, 14)); // Fuente y tamaño
@@ -447,7 +446,25 @@ public class Interfaz extends JFrame{
 
 	    	CodigoIntermedio ci = new CodigoIntermedio(listaTokens, tablaSimbolos);
 	        ci.convertir(); 
+	        code=ci.getTablaCodigo();
+	        
 	        AreaIntermedio.setText(ci.obtenerCodigo());
+	     
+	    }
+	}
+	
+	private void generarCodigoObjeto() {
+		if (!CI) {
+	        JOptionPane.showMessageDialog(this,
+	                "Primero se debe de generar el codigo intermedio",
+	                "Error",
+	                JOptionPane.ERROR_MESSAGE);
+	    } 
+	    else {
+	    	CO=true;
+
+	        AreaObjeto.setText(code);
+
 	     
 	    }
 	}
@@ -481,6 +498,7 @@ public class Interfaz extends JFrame{
         ModeloTokens.setRowCount(0);
         ModeloErrores.clear();
         AreaIntermedio.setText("");
+        AreaObjeto.setText("");
         Parser=false;
         Scanner=false;
         Semantico=false;
@@ -527,16 +545,4 @@ public class Interfaz extends JFrame{
       });
 	}
 
-//	public static void main(String args[]) {
-//		SwingUtilities.invokeLater(() -> {
-//            try {
-//               UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-//            } catch (Exception e) {
-//                e.printStackTrace();
-//            }
-//            
-//            Interfaz interfaz = new Interfaz();
-//            interfaz.setLocationRelativeTo(null);
-//        });
-//    }
 }

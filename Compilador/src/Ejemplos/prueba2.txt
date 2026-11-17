@@ -1,0 +1,6 @@
+class Prueba {
+  @private int numero;
+  public void suma(int a, int b) {
+    7int resultado = a + b;
+  }
+}

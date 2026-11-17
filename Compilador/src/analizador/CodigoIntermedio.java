@@ -3,19 +3,19 @@ package analizador;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.HashSet;
-import java.util.Set;
-
-import javax.swing.DefaultListModel;
+import codigoObjeto.SegCodigo;
+import codigoObjeto.SegDatos;
 
 public class CodigoIntermedio {
-	//condicion
 	Token izquierda = null;
 	Token derecha = null;
 	Token operador = null;
+	String nombre;
 	
+	private int contadorTemp =1;
 	private Iterator<Token> tokens;
     public TabladeSimbolos tablaSimbolos;
+    public SegDatos datos;
     private Token tokenActual;
     
     private boolean hayError = false;
@@ -24,8 +24,22 @@ public class CodigoIntermedio {
     	private boolean procimpN=false;
     	private boolean procimpB=false;
 	    private StringBuilder codigo = new StringBuilder();
+
+	    private StringBuilder inicio = new StringBuilder();
+	    private StringBuilder codigof = new StringBuilder();
 	    private int etiquetaContador = 1;
 	    //metodos principales
+	    
+	    private String tablaCodigo;
+
+	    public void setTablaCodigo(String tablaCodigo) {
+	        this.tablaCodigo = tablaCodigo;
+	    }
+
+	    public String getTablaCodigo() {
+	        return tablaCodigo;
+	    }
+	    
 	    public void escribir(String linea) {
 	        codigo.append(linea).append("\n");
 	    }
@@ -35,7 +49,14 @@ public class CodigoIntermedio {
 	    }
 
 	    public String obtenerCodigo() {
-	        return codigo.toString();
+	        return codigof.toString();
+	    }
+	    
+	    public String getData() {
+	    	return inicio.toString();
+	    }
+	    public String getCode() {
+	    	return inicio.toString();
 	    }
 
 	    public void limpiar() {
@@ -62,8 +83,25 @@ public class CodigoIntermedio {
 	    }
 	    public boolean convertir() {
 	    	programa();
-	    	//listaDecl();
-	        return hayError;
+	    	inicio.append("\t TITLE \t"+nombre+"\n\t .MODEL \t small \n\t .STACK \t 100h \n\t .DATA\n");
+			//lista de variables
+			 if (tablaSimbolos != null ) {
+	                for (Simbolo s : tablaSimbolos.getSimbolos()) {
+	                	inicio.append("\t" + s.getNombre() + "\t"+s.getEnsamblador()+" \t ?\n");
+	                }
+	            }
+			 
+			 codigof.append(inicio).append(codigo); 
+			 datos = new SegDatos(); 
+			 datos.generarTablaDatos(tablaSimbolos); 
+			 SegCodigo seg = new SegCodigo();
+			 seg.cargarPrograma(codigo.toString(),datos);
+
+			 tablaCodigo = datos.tablaDatosToString() + "\n" + seg.tablaCodigoToString();
+
+			 datos.imprimirTablaCodigo();
+			 seg.imprimirTablaCodigo();
+			 return hayError;
 	    }
 	    
 	    private boolean programa() {
@@ -71,26 +109,7 @@ public class CodigoIntermedio {
 	    	if(tokenActual != null && tokenActual.getTokenid()==1) {				//Class
 	    		avanzar();
 	    		if(tokenActual != null && tokenActual.getTokenid()==27) {	
-	    			escribir("\t TITLE \t"+tokenActual.getLexema());
-	    			escribir("\n\t .MODEL \t small \n\t .STACK \t 100h \n\t .DATA\n");
-	    			//lista de variables
-	    			 if (tablaSimbolos != null ) {
-	    	                for (Simbolo s : tablaSimbolos.getSimbolos()) {
-	    	                	switch (s.getTdato().toLowerCase()) {
-	                            case "int":
-	                                escribir("\t" + s.getNombre() + "\t DW \t ?");
-	                                break;
-	                            case "float":
-	                                escribir("\t" + s.getNombre() + "\t DD \t ?");
-	                                break;
-	                            case "boolean":
-	                                escribir("\t" + s.getNombre() + "\t DB \t ?");
-	                                break;
-	                            default:
-	                                break; 
-	                             }
-	    	                }
-	    	            }
+	    			nombre=tokenActual.getLexema();
 	    			avanzar();
 	    			if(tokenActual != null && tokenActual.getTokenid()==11) {		//{
 	    				avanzar();
@@ -105,9 +124,7 @@ public class CodigoIntermedio {
 	        							   + "\t INT 21h");
 	        						escribir("main endp");
 	        						if(procimpN) {
-	        							escribir("\n ================================"
-	        									+ "\t;procedimiento para imprimir numeros\n"
-	        									+ "NUM_IMP	PROC\n"
+	        							escribir("NUM_IMP	PROC\n"
 	        									+ "\tPUSH	AX\n"
 	        									+ "\tPUSH	BX\n"
 	        									+ "\tPUSH	CX\n"
@@ -141,9 +158,7 @@ public class CodigoIntermedio {
 	        									+ "NUM_IMP	ENDP");
 	        						}
 	        						if(procimpB) {
-	        							escribir("\n ================================"
-	        									+ "\t;procedimiento para imprimir booleanos\n"
-	        									+ "BL_IMP	PROC\r\n"
+	        							escribir("BL_IMP	PROC\r\n"
 	        									+ "\tPUSH	AX\r\n"
 	        									+ "\tPUSH	DX\r\n"
 	        									+ "\tCMP	AL, 0\r\n"
@@ -277,7 +292,7 @@ public class CodigoIntermedio {
 	//  [id|ndecimal|nentero] opr [id|ndecimal|nentero] 
 	    private boolean condicion(String etiquetaFin) {
 	   	 found = false;
-	   	 if(tokenActual.getTokenid()>=27  || tokenActual.getTokenid()>=29 || tokenActual.getTokenid()>=30) {
+	   	 if(tokenActual.getTokenid()==27  || tokenActual.getTokenid()==29 || tokenActual.getTokenid()==30) {
 	   		 izquierda = tokenActual;
 	   		 avanzar();
 	   		 if(tokenActual.getTokenid()>=21 && tokenActual.getTokenid()<=26) {  //op relacional
@@ -403,6 +418,7 @@ public class CodigoIntermedio {
 	                if (tokenActual.getTokenid() == 16) {
 	                    avanzar();
 	                    escribir("\t ADD AX, 1");
+//	                    escribir("\t INC \t AX");
 	                    found = true;
 	                }
 	            }
@@ -411,6 +427,7 @@ public class CodigoIntermedio {
 	                if (tokenActual.getTokenid() == 17) {
 	                    avanzar();
 	                    escribir("SUB AX, 1");
+//	                    escribir("\t DEC \t AX");
 	                    found = true;
 	                }
 	            }
@@ -505,14 +522,17 @@ public class CodigoIntermedio {
 		}
 
 		private void generarCIAsignacion(List<Token> postfija, String destino) {
+			Simbolo simDestino = tablaSimbolos.buscarSimbolo(destino);
+			String tipoDestino = simDestino.getTdato();
+			boolean esBooleano = tipoDestino.equals("boolean");
+			
 		    List<String> pila = new ArrayList<>();
-		    int tempCount = 1;
+		   //( int tempCount = 1;
 
 		    for (Token t : postfija) {
 		        int id = t.getTokenid();
 
 		        if (id == 29 || id == 30 || id == 9 || id == 10 || id == 27) {
-		            // número entero, número decimal, true/false o variable
 		            pila.add(t.getLexema());
 		        } else if (id >= 16 && id <= 19) { // operador + - * /
 		            if (pila.size() < 2) {
@@ -521,14 +541,17 @@ public class CodigoIntermedio {
 
 		            String b = pila.remove(pila.size() - 1);
 		            String a = pila.remove(pila.size() - 1);
-		            String temp = "TMP" + (tempCount++);
-
-		            // Generar el código ensamblador correspondiente
+		            String temp = "TMP" + (contadorTemp++);
+		            tablaSimbolos.agregarSimbolo(temp, tipoDestino);
+		           
 		            escribir("\t MOV \t AX, " + a);
 		            switch (t.getLexema()) {
 		                case "+": escribir("\t ADD \t AX, " + b); break;
 		                case "-": escribir("\t SUB \t AX, " + b); break;
-		                case "*": escribir("\t MUL \t " + b); break;
+		                case "*": 
+		                	escribir("\t MOV \t BX, " + b);
+		                    escribir("\t MUL \t BX");
+		                    break;
 		                case "/":
 		                    escribir("\t MOV \t BX, " + b);
 		                    escribir("\t DIV \t BX");
@@ -536,6 +559,7 @@ public class CodigoIntermedio {
 		            }
 		            escribir("\t MOV \t " + temp + ", AX");
 		            pila.add(temp);
+		            
 		        }
 		    }
 		    if (!pila.isEmpty()) {
@@ -543,12 +567,19 @@ public class CodigoIntermedio {
 		        if (resultado.equalsIgnoreCase("true")) resultado = "1";
 		        if (resultado.equalsIgnoreCase("false")) resultado = "0";
 
-		        escribir("\t MOV \t AX, " + resultado);
-		        escribir("\t MOV \t " + destino + ", AX");
+		        if (esBooleano) {
+		            escribir("\t MOV \t AL, " + resultado);
+		            escribir("\t MOV \t " + destino + ", AL");
+		        } else {
+		            escribir("\t MOV \t AX, " + resultado);
+		            escribir("\t MOV \t " + destino + ", AX");
+		        }
 		    }
 		    escribir("\n");
 		}
 		
+
+
 		private boolean estatutoPrint() {
 	    	avanzar();
 	    	found=false;

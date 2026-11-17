@@ -37,15 +37,20 @@ public class TabladeSimbolos {
 	        	 listaErrores.add("Error semantico: '" + token.getLexema() + "' ya fue declarado.");
 	         }
 	     }
+	 //variables temporales
+	 public void agregarSimbolo(String s, String tipoD) {
+		 Simbolo nuevo = new Simbolo(s);
+         nuevo.setTdato(tipoD);
+         nuevo.setDireccion(agregarDireccion(tipoD));
+         nuevo.setEnsamblador(agregarTipoE(tipoD));
+         simbolos.add(nuevo);
+     }
 	 
 	 private String agregarTipoE(String tipoD) {
 		 String t=null;
-		 if("int".equals(tipoD)) {
+		 if("int".equals(tipoD)||"float".equals(tipoD)) {
 			 t="DW";
-         }
-		 else if("float".equals(tipoD)) {
-        	 t="DD";
-         }
+		 }
 		 else if("boolean".equals(tipoD)) {
         	 t="DB";
          }
@@ -54,7 +59,7 @@ public class TabladeSimbolos {
  	     private int agregarDireccion(String TipoDato) {
 	    	 int aux=dir;
 	    	 if("int".equals(TipoDato) || "float".equals(TipoDato)) {
-	    		 dir=dir+4;
+	    		 dir=dir+2;
 	    	 }
 	    	 else if("boolean".equals(TipoDato)) {
 	    		 dir=dir+1;
@@ -123,7 +128,6 @@ public class TabladeSimbolos {
 	
 	public void mostrarSimbolos() {
 	    System.out.println("---- TABLA DE SÍMBOLOS ----");
-	   // System.out.println("Simbolo \t TSimbolo \t TipoDato \t Valor \t linea \t direccion \t");
 	    for (Simbolo s : simbolos) {
 	        System.out.println(s);
 	    }

@@ -7,6 +7,7 @@ import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.table.DefaultTableModel;
 
+
 public class AnalisisLexico {
 	//private static List<Token> listaTokens = new ArrayList<>();
 	
