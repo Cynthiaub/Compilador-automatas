@@ -2,8 +2,6 @@
 
 Compilador desarrollado en **Java** con interfaz gráfica para la materia de Autómatas / Lenguajes y Autómatas. Toma un programa escrito en un lenguaje sencillo (inspirado en Java) y recorre todas las fases de compilación: análisis léxico, sintáctico, semántico, código intermedio (ensamblador) y código objeto (binario).
 
-**Autora:** Cynthia Urías Beltrán · Grupo 12:00 – 1:00
-
 ![Interfaz del compilador](docs/interfaz.png)
 
 ## Características
